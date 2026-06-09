@@ -1,0 +1,1135 @@
+% ============================================================================
+%  INFORME ACADÉMICO - WireMCP y Wireshark
+%  Análisis de Tráfico de Red con MCP
+%  Universidad Nacional del Altiplano - Puno
+%  Administración de Sistemas y Calidad de Datos
+% ============================================================================
+
+\documentclass[12pt,a4paper,twoside]{report}
+
+% ---------- PAQUETES ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[margin=2.54cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{tocloft}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{newtxtext,newtxmath}
+
+\doublespacing
+\setlength{\parindent}{1.27cm}
+\setlength{\parskip}{0pt}
+\raggedbottom
+
+% ---------- COLORES ----------
+\definecolor{azuluna}{RGB}{0,51,102}
+\definecolor{azulclaro}{RGB}{0,102,179}
+\definecolor{grisfondo}{RGB}{245,245,245}
+\definecolor{verdecodigo}{RGB}{0,128,0}
+\definecolor{rojocomando}{RGB}{192,0,0}
+
+% ---------- CONFIGURACIÓN DE ENCABEZADOS ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\thepage}
+\fancyhead[LO]{\nouppercase{\leftmark}}
+\fancyhead[RE]{\nouppercase{\rightmark}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ---------- CONFIGURACIÓN DE TÍTULOS ----------
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{azuluna}}
+  {\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{azulclaro}}
+  {\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{azulclaro}}
+  {\thesubsection}{1em}{}
+
+% ---------- CONFIGURACIÓN DE CÓDIGO ----------
+\lstdefinestyle{consola}{
+  backgroundcolor=\color{grisfondo},
+  basicstyle=\ttfamily\footnotesize\color{black},
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{azulclaro},
+  framerule=1pt,
+  framesep=5pt,
+  aboveskip=10pt,
+  belowskip=10pt,
+  showstringspaces=false,
+  columns=flexible,
+  keepspaces=true,
+  tabsize=2,
+  captionpos=b,
+  xleftmargin=10pt,
+  xrightmargin=10pt,
+  framexleftmargin=8pt,
+  framexrightmargin=8pt
+}
+\lstset{
+  backgroundcolor=\color{grisfondo},
+  basicstyle=\ttfamily\footnotesize\color{black},
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{azulclaro},
+  framerule=1pt,
+  framesep=5pt,
+  aboveskip=10pt,
+  belowskip=10pt,
+  showstringspaces=false,
+  columns=flexible,
+  keepspaces=true,
+  tabsize=2,
+  captionpos=b,
+  xleftmargin=10pt,
+  xrightmargin=10pt,
+  framexleftmargin=8pt,
+  framexrightmargin=8pt
+}
+
+% ---------- CONFIGURACIÓN DE HIPERVÍNCULOS ----------
+\hypersetup{
+  colorlinks=true,
+  linkcolor=azuluna,
+  urlcolor=azulclaro,
+  citecolor=azulclaro,
+  bookmarksopen=true,
+  bookmarksnumbered=true,
+  pdfauthor={Universidad Nacional del Altiplano},
+  pdftitle={Informe WireMCP - Análisis de Tráfico de Red},
+  pdfsubject={Administración de Sistemas y Calidad de Datos},
+  pdfkeywords={WireMCP, MCP, Wireshark, tshark, red, tráfico, análisis, LLM}
+}
+
+% ---------- MACROS PERSONALIZADOS ----------
+\newcommand{\herramienta}[1]{\section{#1}}
+\lstnewenvironment{comando}
+  {}
+  {}
+\newcommand{\imagen}[2]{
+  \begin{figure}[htbp]
+    \centering
+    \setlength{\fboxrule}{1.5pt}
+    \setlength{\fboxsep}{8pt}
+    \fcolorbox{azuluna!40}{white}{\includegraphics[width=0.82\textwidth,keepaspectratio]{#1}}
+    \caption{#2}
+  \end{figure}
+}
+
+% ============================================================================
+\begin{document}
+
+% ======================== PORTADA ========================
+\begin{titlepage}
+\centering
+
+{\large \textbf{UNIVERSIDAD NACIONAL DEL ALTIPLANO}}\\[0.3cm]
+{\large \textbf{FACULTAD DE INGENIERÍA MECÁNICA ELÉCTRICA, ELECTRÓNICA Y SISTEMAS}}\\[0.3cm]
+{\large \textbf{ESCUELA PROFESIONAL DE INGENIERÍA DE SISTEMAS}}\\[1cm]
+
+\includegraphics[width=3.5cm]{logo.png}\\[0.5cm]
+
+{\Large \textbf{ANÁLISIS DE TRÁFICO DE RED CON WIREMCP Y WIRESHARK}}\\[0.3cm]
+{\large \textbf{Implementación y Evaluación de las Siete Herramientas MCP}}\\[1cm]
+
+\textbf{PRESENTADO POR:}\\
+Huanacuni Ccama Jhon Edy\\[0.5cm]
+Valencia Coaquira Marx Edilbertti\\[0.5cm]
+Pari Pari Yimmy Ronaldo\\[0.5cm]
+
+\textbf{CURSO:}\\
+Administración De Sistemas de Comunicación De Datos\\[0.8cm]
+
+\textbf{DOCENTE:}\\
+ING. Paxi Apaza David\\[0.8cm]
+
+\textbf{SEMESTRE ACADÉMICO:}\\
+2026-I
+
+\end{titlepage}
+
+% ======================== ÍNDICES ========================
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+
+\pagenumbering{arabic}
+
+% ======================== CAPÍTULO 1: INTRODUCCIÓN ========================
+\chapter{Introducción}
+
+\section{Contexto del Proyecto}
+
+En la era actual, donde las redes de computadoras constituyen la columna vertebral de
+la comunicación digital, la capacidad de analizar tráfico de red en tiempo real se ha
+convertido en una competencia esencial para los profesionales de sistemas. Wireshark,
+como analizador de protocolos de código abierto, ha sido durante décadas la herramienta
+estándar para captura y análisis de paquetes. Sin embargo, la interpretación de grandes
+volúmenes de datos de red sigue siendo un desafío que requiere experiencia técnica
+significativa.
+
+El surgimiento de los Modelos de Lenguaje de Gran Escala (LLMs) ha abierto nuevas
+posibilidades para automatizar y asistir en tareas complejas de análisis. El protocolo
+MCP (\textit{Model Context Protocol}) surge como un estándar para conectar LLMs con
+herramientas externas, permitiendo que una inteligencia artificial pueda interactuar
+con sistemas del mundo real.
+
+\section{WireMCP y el Protocolo MCP}
+
+WireMCP es un servidor MCP desarrollado por \texttt{0xKoda} que actúa como puente
+entre Wireshark/tshark y los modelos de lenguaje. Expone siete herramientas
+especializadas que permiten a un LLM:
+
+\begin{itemize}[nosep]
+  \item Capturar tráfico de red en tiempo real y analizarlo estructuralmente
+  \item Obtener estadísticas de jerarquía de protocolos y conversaciones
+  \item Verificar direcciones IP contra bases de datos de amenazas (URLhaus)
+  \item Analizar archivos PCAP existentes para inspección forense
+  \item Extraer credenciales potencialmente expuestas en comunicaciones inseguras
+\end{itemize}
+
+El protocolo MCP define una arquitectura cliente-servidor donde el LLM actúa como
+cliente y WireMCP como servidor. La comunicación se realiza mediante transporte
+stdio (entrada/salida estándar), lo que permite una integración sencilla con
+clientes compatibles como Cursor, Claude Desktop, y otros entornos de desarrollo.
+
+\section{Objetivos del Informe}
+
+\begin{enumerate}[nosep]
+  \item Documentar la configuración del entorno de pruebas (Cursor + WireMCP + Wireshark)
+  \item Ejecutar y verificar cada una de las siete herramientas del servidor MCP
+  \item Analizar los resultados obtenidos de capturas reales de tráfico de red
+  \item Demostrar la captura de tráfico de navegación web usando Wireshark directamente
+  \item Proporcionar conclusiones sobre la utilidad y limitaciones de WireMCP para el análisis de red asistido por IA
+\end{enumerate}
+
+% ======================== CAPÍTULO 2: MARCO TEÓRICO ========================
+\chapter{Marco Teórico}
+
+\section{Wireshark y tshark}
+
+Wireshark es el analizador de protocolos de red más utilizado a nivel mundial.
+Es software de código abierto que permite capturar e inspeccionar interactivamente
+el tráfico que circula por una red informática. Sus capacidades principales incluyen:
+
+\begin{itemize}[nosep]
+  \item Captura en vivo de paquetes desde múltiples interfaces de red
+  \item Análisis profundo de cientos de protocolos
+  \item Filtrado y búsqueda avanzada de paquetes
+  \item Reconstrucción de sesiones TCP
+  \item Exportación en múltiples formatos (PCAP, PCAPNG, JSON, XML, CSV)
+\end{itemize}
+
+\textbf{tshark} es la versión de línea de comandos de Wireshark. Proporciona toda la
+potencia de análisis de Wireshark sin interfaz gráfica, lo que lo hace ideal para:
+
+\begin{itemize}[nosep]
+  \item Automatización de tareas de análisis
+  \item Procesamiento por lotes de archivos PCAP
+  \item Integración con scripts y pipelines de datos
+  \item Entornos sin interfaz gráfica (servidores, contenedores)
+\end{itemize}
+
+En WireMCP, todas las herramientas utilizan tshark como motor subyacente para
+realizar las capturas y análisis.
+
+\section{Protocolo MCP (Model Context Protocol)}
+
+El Model Context Protocol es un estándar abierto desarrollado por Anthropic que
+define cómo las aplicaciones de IA (hosts MCP) pueden comunicarse con servidores
+que proporcionan herramientas y recursos adicionales. La arquitectura se compone de:
+
+\begin{itemize}[nosep]
+  \item \textbf{Host MCP:} La aplicación de IA (Cursor, Claude Desktop, etc.)
+  \item \textbf{Cliente MCP:} Conector dentro del host que mantiene la conexión con el servidor
+  \item \textbf{Servidor MCP:} Programa que expone herramientas, recursos y prompts
+\end{itemize}
+
+Los servidores MCP exponen tres tipos de capacidades:
+\begin{enumerate}[nosep]
+  \item \textbf{Tools (Herramientas):} Funciones que el LLM puede invocar, similares a llamadas a API
+  \item \textbf{Resources (Recursos):} Datos estructurados que el LLM puede leer
+  \item \textbf{Prompts:} Plantillas de conversación predefinidas para guiar al LLM
+\end{enumerate}
+
+WireMCP implementa las siete herramientas como \texttt{server.tool()} y siete prompts
+correspondientes como \texttt{server.prompt()}.
+
+\section{Formato PCAP y PCAPNG}
+
+\textbf{PCAP} (Packet Capture) es el formato de archivo estándar para almacenar
+capturas de tráfico de red. Contiene los paquetes en su forma binaria original,
+incluyendo cabeceras de enlace, red, transporte y aplicación.
+
+\textbf{PCAPNG} (PCAP Next Generation) es la evolución moderna del formato,
+introducido por Wireshark. Añade capacidades como:
+
+\begin{itemize}[nosep]
+  \item Soporte para múltiples interfaces en un mismo archivo
+  \item Metadatos extendidos (nombre de interfaz, sistema operativo, filtros aplicados)
+  \item Resolución de timestamps en nanosegundos
+  \item Comentarios y anotaciones por paquete
+  \item Mejor soporte para formatos de captura no Ethernet
+\end{itemize}
+
+En las pruebas realizadas, Wireshark guardó las capturas en formato PCAPNG, el cual
+es completamente compatible con tshark y con las herramientas de WireMCP.
+
+\section{URLhaus y Threat Intelligence}
+
+URLhaus (\url{https://urlhaus.abuse.ch/}) es un proyecto de la comunidad de
+ciberseguridad operado por abuse.ch. Mantiene una base de datos colaborativa de
+URLs e IPs utilizadas para distribución de malware. Sus características principales son:
+
+\begin{itemize}[nosep]
+  \item Actualización continua con reportes de la comunidad
+  \item API pública y descarga de blacklist en texto plano
+  \item Categorización de amenazas por tipo de malware
+  \item Integración con otros sistemas de threat intelligence
+\end{itemize}
+
+WireMCP utiliza la blacklist de URLhaus (descargada desde \texttt{/downloads/text/})
+para cruzar las IPs capturadas y detectar posibles amenazas en tiempo real.
+
+% ======================== CAPÍTULO 3: METODOLOGÍA ========================
+\chapter{Metodología}
+
+\section{Entorno de Pruebas}
+
+Las pruebas se realizaron en el siguiente entorno:
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Componente} & \textbf{Especificación} \\
+\midrule
+Sistema Operativo & Windows 11 (64 bits) \\
+Wireshark & Versión 4.x, instalado en \texttt{C:\textbackslash Program Files\textbackslash Wireshark} \\
+tshark & Incluido con Wireshark (\texttt{tshark.exe}) \\
+Node.js & v16+ con npm \\
+WireMCP & Clonado de \url{https://github.com/0xKoda/WireMCP} \\
+Cliente MCP & Cursor IDE (ejecutado como Administrador) \\
+Interfaz de red & Wi-Fi (MediaTek Wi-Fi 6E) \\
+Red de prueba & Conexión doméstica con acceso a Internet \\
+Navegador & Google Chrome (última versión) \\
+\bottomrule
+\end{tabular}
+\caption{Especificaciones del entorno de pruebas}
+\label{tab:entorno}
+\end{table}
+
+\section{Configuración del Servidor MCP en Cursor}
+
+Para habilitar WireMCP en Cursor, se configuró el archivo \texttt{mcp.json}
+ubicado en la configuración de MCP de Cursor (\texttt{Settings $\rightarrow$ MCP}):
+
+\begin{comando}
+{
+  "mcpServers": {
+    "wiremcp": {
+      "command": "node",
+      "args": [
+        "C:\\Users\\ASUS\\WireMCP\\index.js"
+      ]
+    }
+  }
+}
+\end{comando}
+
+Al reiniciar Cursor, el servidor MCP se inicia automáticamente y queda disponible
+para que la IA invoque cualquiera de las siete herramientas desde el chat.
+
+\textbf{Nota importante:} Para las herramientas que requieren captura de tráfico
+en vivo (tools 1--4), es necesario ejecutar Cursor como Administrador en Windows,
+ya que tshark necesita privilegios elevados para acceder a las interfaces de red.
+
+\section{Captura de Tráfico de Prueba}
+
+Se realizaron capturas de tráfico real en dos modalidades:
+
+\subsection{Captura con Wireshark (Interfaz Gráfica)}
+
+\begin{enumerate}[nosep]
+  \item Se abrió Wireshark como Administrador
+  \item Se seleccionó la interfaz \textbf{Wi-Fi}
+  \item Se inició la captura y se navegó por Internet durante aproximadamente
+        45 segundos (YouTube, aula virtual UNA Puno)
+  \item Se detuvo la captura y se guardó como \texttt{captura\_real.pcapng} (42.7 MB)
+  \item Se realizó una segunda captura breve de 10 segundos, guardada como
+        \texttt{captura\_chica.pcapng}, para las herramientas de análisis de PCAP
+\end{enumerate}
+
+\imagen{0_wireshark_captura.png}{Captura de tráfico en vivo desde la interfaz gráfica de Wireshark -- Interfaz Wi-Fi}
+
+\imagen{0_wireshark_captura_chica.png}{Captura reducida de 10 segundos -- utilizada para las herramientas de análisis PCAP (tools 6 y 7)}
+
+\subsection{Archivos PCAP Generados}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Archivo} & \textbf{Tamaño} & \textbf{Propósito} \\
+\midrule
+\texttt{captura\_real.pcapng} & 42.7 MB & Captura completa de navegación (45s) \\
+\texttt{captura\_chica.pcapng} & $\sim$5--10 MB & Captura reducida para análisis MCP \\
+\bottomrule
+\end{tabular}
+\caption{Archivos PCAP generados durante las pruebas}
+\label{tab:pcaps}
+\end{table}
+
+\section{Procedimiento de Pruebas}
+
+Cada herramienta fue probada siguiendo el mismo procedimiento:
+
+\begin{enumerate}[nosep]
+  \item Se escribió la instrucción en lenguaje natural en el chat de Cursor
+  \item La IA detectó automáticamente la herramienta MCP correspondiente
+  \item Se ejecutó la herramienta con los parámetros adecuados
+  \item Se capturó el resultado mediante screenshot
+  \item Se analizó e interpretó el resultado obtenido
+\end{enumerate}
+
+\section{Flujo de Datos}
+
+El flujo de datos desde la captura hasta el análisis por IA sigue esta secuencia:
+
+\begin{enumerate}[nosep]
+  \item \textbf{tshark} captura paquetes de la interfaz de red y los guarda en un archivo temporal PCAP
+  \item \textbf{tshark} lee el PCAP y extrae campos específicos en formato JSON o texto
+  \item \textbf{WireMCP} (index.js) procesa los datos, aplica límites de tamaño, y estructura la respuesta
+  \item \textbf{MCP SDK} transporta la respuesta via stdio al cliente (Cursor)
+  \item \textbf{IA (LLM)} recibe los datos estructurados y genera una interpretación en lenguaje natural
+\end{enumerate}
+
+% ======================== CAPÍTULO 4: RESULTADOS ========================
+\chapter{Resultados: ONPE RESULTADOS SEGUNDA VUELTA}
+
+\imagen{ONPE.png}{Prueba realizada en la pagina de ONPE}
+
+\herramienta{Herramienta 1: \texttt{capture\_packets}}
+
+\subsection*{Descripción}
+Captura tráfico en vivo desde una interfaz de red y devuelve los paquetes en formato
+JSON estructurado. Permite al LLM analizar detalles a nivel de paquete: direcciones IP
+de origen y destino, puertos TCP, flags, timestamps, y métodos HTTP.
+
+\subsection*{Parámetros}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Parámetro} & \textbf{Tipo} & \textbf{Descripción} & \textbf{Default} \\
+\midrule
+\texttt{interface} & string & Interfaz de red (ej. Wi-Fi, eth0) & \texttt{en0} \\
+\texttt{duration} & number & Duración de captura en segundos & \texttt{5} \\
+\bottomrule
+\end{tabular}
+\caption{Parámetros de \texttt{capture\_packets}}
+\end{table}
+
+\subsection*{Comando tshark Interno}
+
+\begin{comando}
+# Captura en vivo:
+tshark -i <interface> -w temp.pcap -a duration:<duration>
+
+# Lectura y exportación a JSON:
+tshark -r temp.pcap -T json
+  -e frame.number -e ip.src -e ip.dst
+  -e tcp.srcport -e tcp.dstport -e tcp.flags
+  -e frame.time -e http.request.method -e http.response.code
+\end{comando}
+
+\subsection*{Resultado de la Ejecución}
+
+\imagen{1a_capture_packets.png}{Ejecución de \texttt{capture\_packets} -- Captura de 10 segundos en Wi-Fi, 116 paquetes capturados}
+
+\imagen{1b_capture_packets.png}{Resultado de \texttt{capture\_packets} -- Detalle del primer paquete en JSON con capas frame, eth, ip, tcp, tls}
+
+\subsection*{Análisis del Resultado}
+
+La herramienta capturó exitosamente 116 paquetes en 10 segundos de tráfico real
+sobre la interfaz Wi-Fi. El JSON generado pesó aproximadamente 681 KB, dentro del
+límite de 720,000 caracteres establecido por el servidor MCP.
+
+\textbf{Protocolos detectados:}
+\begin{itemize}[nosep]
+  \item \texttt{eth:ip:tcp} -- 64 paquetes (tráfico TCP estándar)
+  \item \texttt{eth:ip:tcp:tls} -- 37 paquetes (HTTPS/TLS, tráfico cifrado)
+  \item \texttt{eth:data} -- 7 paquetes (datos crudos Ethernet)
+  \item \texttt{eth:arp} -- 6 paquetes (resolución de direcciones ARP)
+  \item \texttt{eth:ipv6:icmpv6} -- 2 paquetes (ICMP para IPv6)
+\end{itemize}
+
+La mayoría del tráfico corresponde a conexiones HTTPS (TLS sobre TCP/443), lo cual
+es esperable en navegación web moderna. El análisis revela comunicación con IPs
+externas como \texttt{172.64.148.235} (Cloudflare) desde la IP local
+\texttt{192.168.18.96}.
+
+% -----------------------------------------------------------
+\herramienta{Herramienta 2: \texttt{get\_summary\_stats}}
+
+\subsection*{Descripción}
+Genera estadísticas de jerarquía de protocolos (Protocol Hierarchy Statistics).
+Proporciona una visión general de la composición del tráfico: qué protocolos están
+activos, cuántos paquetes y bytes generan, y el porcentaje sobre el total.
+
+\subsection*{Parámetros}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Parámetro} & \textbf{Tipo} & \textbf{Descripción} & \textbf{Default} \\
+\midrule
+\texttt{interface} & string & Interfaz de red a capturar & \texttt{en0} \\
+\texttt{duration} & number & Duración de captura en segundos & \texttt{5} \\
+\bottomrule
+\end{tabular}
+\caption{Parámetros de \texttt{get\_summary\_stats}}
+\end{table}
+
+\subsection*{Comando tshark Interno}
+
+\begin{comando}
+# Captura en vivo:
+tshark -i <interface> -w temp.pcap -a duration:<duration>
+
+# Estadísticas de jerarquía de protocolos:
+tshark -r temp.pcap -qz io,phs
+\end{comando}
+
+\subsection*{Resultado de la Ejecución}
+
+\imagen{2a_summary_stats.png}{Ejecución de \texttt{get\_summary\_stats} -- Jerarquía de protocolos en captura de 10 segundos}
+
+\imagen{2b_summary_stats.png}{Resultado de \texttt{get\_summary\_stats} -- Estadísticas detalladas de protocolos}
+
+\subsection*{Análisis del Resultado}
+
+La herramienta generó un árbol de jerarquía de protocolos a partir de la captura
+en vivo. La bandera \texttt{-qz io,phs} de tshark produce una tabla jerárquica
+que desglosa cada capa de la pila de protocolos con conteo de paquetes, bytes y
+porcentajes.
+
+Este tipo de estadística permite:
+\begin{itemize}[nosep]
+  \item Identificar rápidamente los protocolos dominantes en la red
+  \item Detectar protocolos anómalos que podrían indicar actividad maliciosa
+  \item Evaluar la distribución del ancho de banda por tipo de tráfico
+  \item Diagnosticar problemas de configuración de red
+\end{itemize}
+
+% -----------------------------------------------------------
+\newpage
+\herramienta{Herramienta 3: \texttt{get\_conversations}}
+
+\subsection*{Descripción}
+Proporciona estadísticas de conversaciones TCP. Una conversación representa la
+comunicación bidireccional entre dos endpoints (IP:puerto). Muestra pares de
+direcciones, duración, paquetes y bytes intercambiados en cada dirección.
+
+\subsection*{Parámetros}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Parámetro} & \textbf{Tipo} & \textbf{Descripción} & \textbf{Default} \\
+\midrule
+\texttt{interface} & string & Interfaz de red a capturar & \texttt{en0} \\
+\texttt{duration} & number & Duración de captura en segundos & \texttt{5} \\
+\bottomrule
+\end{tabular}
+\caption{Parámetros de \texttt{get\_conversations}}
+\end{table}
+
+\subsection*{Comando tshark Interno}
+
+\begin{comando}
+# Captura en vivo:
+tshark -i <interface> -w temp.pcap -a duration:<duration>
+
+# Estadísticas de conversaciones TCP:
+tshark -r temp.pcap -qz conv,tcp
+\end{comando}
+
+\subsection*{Resultado de la Ejecución}
+
+\imagen{3a_conversations.png}{Ejecución de \texttt{get\_conversations} -- Conversaciones TCP capturadas en Wi-Fi}
+
+\imagen{3b_conversations.png}{Resultado de \texttt{get\_conversations} -- Detalle de conversaciones con IPs, puertos, bytes y duración}
+
+\subsection*{Análisis del Resultado}
+
+La herramienta listó las conversaciones TCP activas durante la captura. Cada fila
+representa un par de endpoints comunicándose, con métricas detalladas de tráfico
+en ambas direcciones (A$\rightarrow$B y B$\rightarrow$A).
+
+\textbf{Utilidad práctica:}
+\begin{itemize}[nosep]
+  \item Identificar los pares de IPs más activos en la red
+  \item Detectar transferencias de datos excesivas en una dirección
+  \item Reconocer patrones de comunicación con servidores externos
+  \item Analizar duración de conexiones para detección de anomalías
+\end{itemize}
+
+Las conexiones más frecuentes corresponden a servidores HTTPS (puerto 443),
+consistente con navegación web segura.
+
+% -----------------------------------------------------------
+\herramienta{Herramienta 4: \texttt{check\_threats}}
+
+\subsection*{Descripción}
+Captura tráfico en vivo, extrae direcciones IP únicas, y las cruza contra la base
+de datos de amenazas de URLhaus (abuse.ch). Detecta automáticamente si algún
+dispositivo en la red se comunica con IPs maliciosas conocidas.
+
+\subsection*{Parámetros}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Parámetro} & \textbf{Tipo} & \textbf{Descripción} & \textbf{Default} \\
+\midrule
+\texttt{interface} & string & Interfaz de red a capturar & \texttt{en0} \\
+\texttt{duration} & number & Duración de captura en segundos & \texttt{5} \\
+\bottomrule
+\end{tabular}
+\caption{Parámetros de \texttt{check\_threats}}
+\end{table}
+
+\subsection*{Comando tshark Interno}
+
+\begin{comando}
+# Captura en vivo:
+tshark -i <interface> -w temp.pcap -a duration:<duration>
+
+# Extracción de IPs:
+tshark -r temp.pcap -T fields -e ip.src -e ip.dst
+
+# Consulta HTTP a URLhaus:
+GET https://urlhaus.abuse.ch/downloads/text/
+\end{comando}
+
+\subsection*{Resultado de la Ejecución}
+
+\imagen{4_check_threats.png}{Ejecución de \texttt{check\_threats} -- Verificación de IPs contra URLhaus}
+
+\subsection*{Análisis del Resultado}
+
+La herramienta capturó tráfico y extrajo las IPs activas durante la sesión, para
+luego compararlas contra la blacklist de URLhaus.
+
+\textbf{Resultado:} No se detectaron amenazas en la blacklist de URLhaus.
+
+Las IPs de destino correspondían a servidores legítimos (Google, Cloudflare, ONPE),
+por lo que el resultado negativo es correcto y esperable. Esta herramienta sería
+particularmente valiosa en escenarios de respuesta a incidentes, donde se sospeche
+que un equipo comprometido está contactando servidores de comando y control (C2).
+
+% -----------------------------------------------------------
+\herramienta{Herramienta 5: \texttt{check\_ip\_threats}}
+
+\subsection*{Descripción}
+Realiza una verificación puntual de una dirección IP específica contra la blacklist
+de URLhaus. A diferencia de \texttt{check\_threats}, no requiere captura de tráfico:
+consulta directamente la reputación de una IP proporcionada por el usuario.
+
+\subsection*{Parámetros}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Parámetro} & \textbf{Tipo} & \textbf{Descripción} & \textbf{Default} \\
+\midrule
+\texttt{ip} & string (IPv4) & Dirección IP a verificar & Obligatorio \\
+\bottomrule
+\end{tabular}
+\caption{Parámetros de \texttt{check\_ip\_threats}}
+\end{table}
+
+\subsection*{Comando tshark Interno}
+
+\begin{comando}
+# No utiliza tshark. Solo consulta HTTP:
+GET https://urlhaus.abuse.ch/downloads/text/
+
+# Luego busca la IP consultada en la blacklist descargada.
+\end{comando}
+
+\subsection*{Resultado de la Ejecución}
+
+\imagen{5_check_ip.png}{Ejecución de \texttt{check\_ip\_threats} -- Verificación de la IP 8.8.8.8 (Google DNS)}
+
+\subsection*{Análisis del Resultado}
+
+Se consultó la IP \texttt{8.8.8.8} (Google Public DNS) contra URLhaus.
+
+\textbf{Resultado:} No se detectó amenaza. \texttt{8.8.8.8} no está en la blacklist
+de URLhaus.
+
+Este resultado es el esperado: \texttt{8.8.8.8} es un servicio DNS público legítimo
+operado por Google, ampliamente utilizado y confiable. URLhaus mantiene una base de
+datos de IPs asociadas a distribución de malware, phishing y servidores C2, por lo
+que un servicio legítimo no debería aparecer en ella.
+
+\textbf{Caso de uso real:} Un analista de seguridad podría usar esta herramienta para
+verificar rápidamente IPs sospechosas encontradas en logs de firewall.
+
+% -----------------------------------------------------------
+\herramienta{Herramienta 6: \texttt{analyze\_pcap}}
+
+\subsection*{Descripción}
+Analiza un archivo PCAP/PCAPNG existente sin necesidad de captura en vivo. Extrae
+información estructurada: direcciones IP únicas, URLs HTTP visitadas, protocolos
+detectados, y datos de paquetes en formato JSON. Ideal para análisis forense
+post-captura y no requiere permisos de administrador.
+
+\subsection*{Parámetros}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Parámetro} & \textbf{Tipo} & \textbf{Descripción} & \textbf{Default} \\
+\midrule
+\texttt{pcapPath} & string & Ruta al archivo .pcap o .pcapng & Obligatorio \\
+\bottomrule
+\end{tabular}
+\caption{Parámetros de \texttt{analyze\_pcap}}
+\end{table}
+
+\subsection*{Comando tshark Interno}
+
+\begin{comando}
+# Análisis de PCAP existente (sin captura en vivo):
+tshark -r <pcapPath> -T json
+  -e frame.number -e ip.src -e ip.dst
+  -e tcp.srcport -e tcp.dstport
+  -e udp.srcport -e udp.dstport
+  -e http.host -e http.request.uri
+  -e frame.protocols
+\end{comando}
+
+\subsection*{Resultado de la Ejecución}
+
+\imagen{6a_analyze_pcap.png}{Ejecución de \texttt{analyze\_pcap} -- Análisis de \texttt{captura\_chica.pcapng}}
+
+\imagen{6b_analyze_pcap.png}{Resultado de \texttt{analyze\_pcap} -- IPs, URLs, protocolos y JSON de paquetes}
+
+\subsection*{Análisis del Resultado}
+
+Se analizó el archivo \texttt{captura\_chica.pcapng}, una captura reducida de
+tráfico real. La herramienta extrajo:
+
+\begin{itemize}[nosep]
+  \item \textbf{IPs únicas:} Lista de todas las direcciones IP origen y destino
+  \item \textbf{URLs:} Direcciones HTTP visitadas (si las hay en texto plano)
+  \item \textbf{Protocolos:} Jerarquía de protocolos detectados
+  \item \textbf{Datos JSON:} Detalle completo de paquetes para análisis del LLM
+\end{itemize}
+
+Esta herramienta es fundamental para análisis forense, permitiendo examinar capturas
+realizadas previamente sin necesidad de reproducir las condiciones de red originales.
+
+% -----------------------------------------------------------
+\herramienta{Herramienta 7: \texttt{extract\_credentials}}
+
+\subsection*{Descripción}
+Escanea un archivo PCAP en busca de credenciales transmitidas en texto plano o
+hashes capturables. Soporta: HTTP Basic Auth, FTP (USER/PASS), Telnet (login/password),
+SMTP, IMAP, POP3, NTLMSSP, LDAP, y Kerberos (hashes para cracking). Herramienta
+orientada a auditorías de seguridad y análisis forense de credenciales.
+
+\subsection*{Parámetros}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Parámetro} & \textbf{Tipo} & \textbf{Descripción} & \textbf{Default} \\
+\midrule
+\texttt{pcapPath} & string & Ruta al archivo .pcap o .pcapng & Obligatorio \\
+\bottomrule
+\end{tabular}
+\caption{Parámetros de \texttt{extract\_credentials}}
+\end{table}
+
+\subsection*{Comando tshark Interno}
+
+\begin{comando}
+# Credenciales en texto plano:
+tshark -r <pcapPath> -T fields
+  -e http.authbasic
+  -e ftp.request.command -e ftp.request.arg
+  -e telnet.data -e frame.number
+
+# Credenciales Kerberos (encriptadas):
+tshark -r <pcapPath> -T fields
+  -e kerberos.CNameString -e kerberos.realm
+  -e kerberos.cipher -e kerberos.type
+  -e kerberos.msg_type -e frame.number
+\end{comando}
+
+\subsection*{Resultado de la Ejecución}
+
+\imagen{7_extract_creds.png}{Ejecución de \texttt{extract\_credentials} -- Búsqueda de credenciales en la captura}
+
+\subsection*{Análisis del Resultado}
+
+Se analizó \texttt{captura\_chica.pcapng} en busca de credenciales expuestas.
+
+\textbf{Resultado:} No se encontraron credenciales en texto plano ni hashes Kerberos.
+
+\textbf{Motivo del resultado:}
+\begin{itemize}[nosep]
+  \item El tráfico capturado es predominantemente HTTPS (TLS 1.3 cifrado)
+  \item Los sitios visitados (Google Analytics, ONPE, YouTube) usan cifrado extremo a extremo
+  \item Las credenciales de inicio de sesión viajan dentro del túnel TLS, invisibles sin la clave de sesión
+\end{itemize}
+
+Este resultado es \textbf{realista y esperable} en navegación web moderna. La mayoría
+del tráfico web actual utiliza HTTPS, lo que protege las credenciales de miradas
+indiscretas. Para propósitos demostrativos de extracción de credenciales se requeriría
+tráfico sin cifrar (HTTP, FTP, Telnet) o las claves de sesión TLS.
+
+% ======================== CAPÍTULO 5: APLICACIÓN EXTRA ========================
+
+% --- TÍTULO EN NARANJA — PUNTO EXTRA ---
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{orange!70!black}}
+  {\chaptertitlename\ \thechapter}{20pt}{\Huge}
+
+\chapter{Aplicación Extra: Wireshark}
+
+% --- CALLOUT BOX — PUNTO EXTRA ---
+\begin{center}
+\colorbox{orange!15}{\parbox{0.92\textwidth}{\centering\vspace{0.3cm}
+\textbf{\textcolor{orange!80!black}{\Large\ ★ Descifrado Forense de Tráfico TLS mediante SSLKEYLOGFILE ★}}\\[0.15cm]
+\vspace{0.3cm}}}
+\end{center}
+\bigskip
+
+\section{Captura de Navegación en Google Chrome}
+
+Además de las pruebas con WireMCP a través de Cursor, se realizó una captura
+directa de tráfico de red utilizando Wireshark mientras se navegaba en Google
+Chrome. Esta sección documenta la experiencia de usar Wireshark de forma nativa
+para comprender el tráfico generado por un navegador web moderno.
+
+\subsection{Procedimiento}
+
+\begin{enumerate}[nosep]
+  \item Se abrió Wireshark como Administrador
+  \item Se seleccionó la interfaz \textbf{Wi-Fi} para captura
+  \item Se inició Google Chrome y se navegó por diversos sitios web (YouTube,
+        aula virtual UNA Puno, Google, entre otros)
+  \item Se mantuvo la captura activa durante la navegación
+  \item Se detuvo la captura y se guardó el archivo resultante
+\end{enumerate}
+
+\subsection{Datos Obtenidos}
+
+Aunque el tráfico capturado está mayoritariamente cifrado (TLS/HTTPS), Wireshark
+permite visualizar múltiples capas de información que no dependen del contenido
+cifrado de la aplicación:
+
+\begin{itemize}[nosep]
+  \item \textbf{Capa de Enlace (Ethernet):} Direcciones MAC de origen y destino,
+        tipo de trama Ethernet
+  \item \textbf{Capa de Red (IP):} Direcciones IP de origen y destino, TTL,
+        protocolo de transporte utilizado
+  \item \textbf{Capa de Transporte (TCP/UDP):} Puertos de origen y destino,
+        flags TCP (SYN, ACK, FIN, RST), números de secuencia
+  \item \textbf{Capa de Sesión (TLS):} Versión de TLS, \textit{Server Name Indication}
+        (SNI) que revela el dominio visitado, certificados digitales
+  \item \textbf{DNS:} Consultas de resolución de nombres de dominio que revelan
+        qué sitios web se visitaron
+  \item \textbf{QUIC/HTTP3:} Tráfico UDP hacia puertos 443, utilizado por Chrome
+        para HTTP/3
+\end{itemize}
+
+\subsection{Lo que se Puede Ver a Pesar del Cifrado}
+
+Incluso con HTTPS, un analista de red puede inferir información valiosa:
+
+\begin{itemize}[nosep]
+  \item \textbf{Sitios web visitados:} Mediante consultas DNS y el campo SNI de TLS
+  \item \textbf{Volumen de datos:} Cantidad de bytes transferidos por sesión
+  \item \textbf{Patrones de navegación:} Secuencia temporal de conexiones
+  \item \textbf{Aplicaciones utilizadas:} Identificación por puertos y patrones de tráfico
+  \item \textbf{Duración de sesiones:} Tiempo de conexión a cada servidor
+\end{itemize}
+
+% ===== SECCIÓN 5.4: DESCIFRADO FORENSE TLS =====
+\section{Sección Especial: Descifrado Forense de Tráfico Web (Google Chrome)}
+
+\subsection{Descripción del Escenario}
+
+En la navegación web moderna, el uso ubicuo del protocolo HTTPS (TLS/SSL) garantiza la
+confidencialidad de los datos extremo a extremo. Esto implica que, bajo condiciones
+normales, una captura de paquetes (.pcap) que involucre interacciones con Inteligencias
+Artificiales o servicios web legítimos solo mostrará carga útil (payload) completamente
+cifrada e ilegible.
+
+Para demostrar las capacidades de auditoría profunda de TShark, se implementó un
+procedimiento de ingeniería inversa pasiva utilizando un mecanismo de inyección de
+variables de entorno para extraer las llaves simétricas de sesión directamente desde
+el navegador Google Chrome. Esto permite descifrar el tráfico TLS en diferido dentro
+del entorno de laboratorio.
+
+\subsection{Procedimiento de Configuración e Implementación}
+
+\subsubsection{Paso 1: Configuración de la Variable de Entorno del Sistema}
+
+Dado que los navegadores basados en Chromium protegen sus procesos en segundo plano,
+se procedió a forzar el registro de la variable global \texttt{SSLKEYLOGFILE} a nivel
+de usuario en Windows mediante una consola de PowerShell con privilegios elevados:
+
+\begin{comando}
+[Environment]::SetEnvironmentVariable("SSLKEYLOGFILE",
+  "$env:USERPROFILE\sslkeys.log", "User")
+\end{comando}
+
+Este comando obliga a Google Chrome a exportar dinámicamente las llaves maestras de
+cifrado a un archivo de texto plano denominado \texttt{sslkeys.log} cada vez que se
+establece una sesión HTTPS.
+
+\subsubsection{Paso 2: Generación del Tráfico y Estructura de las Llaves (\texttt{sslkeys.log})}
+
+Tras reiniciar por completo los procesos del navegador y realizar consultas a la IA,
+se validó que el archivo de texto ya no poseía un tamaño de 0 bytes. Al ejecutar el
+comando de lectura:
+
+\begin{comando}
+Get-Content "$env:USERPROFILE\sslkeys.log" -Head 5
+\end{comando}
+
+Se obtuvieron los secretos criptográficos necesarios para romper el cifrado en la
+captura, estructurados bajo los siguientes estándares de la suite TLS:
+
+\begin{itemize}[nosep]
+  \item \textbf{\texttt{CLIENT\_HANDSHAKE\_TRAFFIC\_SECRET}} --- Secreto utilizado para
+        cifrar la fase de saludo y negociación inicial desde el cliente.
+  \item \textbf{\texttt{SERVER\_HANDSHAKE\_TRAFFIC\_SECRET}} --- Secreto homólogo
+        generado por el servidor de la IA para responder al saludo inicial.
+  \item \textbf{\texttt{CLIENT\_TRAFFIC\_SECRET\_0}} --- Llave maestra simétrica
+        utilizada para cifrar el payload de la aplicación (los prompts enviados
+        por el usuario).
+  \item \textbf{\texttt{SERVER\_TRAFFIC\_SECRET\_0}} --- Llave simétrica utilizada
+        por la IA para cifrar los paquetes con la respuesta de texto plano enviada
+        a la computadora local.
+\end{itemize}
+
+\subsection{Carga de Llaves en Wireshark para Descifrado}
+
+Una vez obtenido el archivo \texttt{sslkeys.log}, se procede a cargarlo en Wireshark
+para que el motor de análisis pueda descifrar automáticamente las sesiones TLS
+capturadas:
+
+\begin{enumerate}[nosep]
+  \item En Wireshark, ir al menú \textbf{Edit} $\rightarrow$ \textbf{Preferences}
+        (o presionar \texttt{Ctrl + Shift + P})
+  \item Expandir \textbf{Protocols} y desplazarse hasta \textbf{TLS}
+  \item En el campo \texttt{(Pre)-Master-Secret log filename}, hacer clic en
+        \textbf{Browse} y seleccionar el archivo \texttt{\%USERPROFILE\%\textbackslash sslkeys.log}
+  \item Hacer clic en \textbf{OK} para aplicar los cambios
+  \item Wireshark descifrará automáticamente todo el tráfico TLS capturado,
+        mostrando el contenido en texto plano en la columna de payload
+\end{enumerate}
+
+Este procedimiento permite visualizar el contenido completo de las comunicaciones
+HTTPS, incluyendo las cabeceras HTTP, los cuerpos de las solicitudes y respuestas,
+y cualquier dato transmitido entre el cliente y el servidor de la IA.\medskip
+
+\noindent\textbf{\textcolor{orange!70!black}{Nota:}} Este mecanismo solo funciona
+en un entorno controlado de laboratorio donde se tiene acceso a la máquina local
+que genera el tráfico. No es aplicable para descifrar tráfico de terceros sin
+acceso a las llaves de sesión.
+
+% ===== SECCIÓN 5.5: EVIDENCIA VISUAL =====
+\section{Evidencia Visual}
+
+A continuación se presentan las capturas de pantalla de Wireshark mostrando el
+tráfico de Google Chrome durante la navegación:
+
+% ===== ESPACIO PARA TUS 2 IMÁGENES =====
+% Reemplaza "wireshark_chrome1.png" y "wireshark_chrome2.png" con tus imágenes reales
+
+\imagen{wireshark_chrome1.png}{Tráfico capturado desde Google Chrome en Wireshark -- Vista general de paquetes con múltiples protocolos (TCP, TLS, DNS, QUIC) -- Parte 1}
+
+\imagen{wireshark_chrome2.png}{Tráfico capturado desde Google Chrome en Wireshark -- Detalle de conexiones HTTPS y consultas DNS que revelan los sitios visitados -- Parte 2}
+
+% NOTA: Si tus imágenes no aparecen, asegúrate de que los archivos
+% wireshark_chrome1.png y wireshark_chrome2.png estén en la misma carpeta
+% que este archivo .tex
+
+% ===== SECCIÓN 5.6: ANÁLISIS =====
+\section{Análisis}
+
+La experiencia demuestra que Wireshark es una herramienta poderosa incluso en
+entornos donde el tráfico está cifrado. Aunque no se puede ver el contenido de
+las páginas web (HTML, contraseñas, cookies), la metadata de red proporciona
+información suficiente para:
+
+\begin{itemize}[nosep]
+  \item Realizar auditorías de seguridad de red
+  \item Diagnosticar problemas de conectividad y latencia
+  \item Detectar tráfico malicioso por patrones de comportamiento
+  \item Identificar aplicaciones y servicios utilizados en la red
+  \item Monitorear el cumplimiento de políticas de uso de red
+\end{itemize}
+
+La combinación de Wireshark (captura nativa) con WireMCP (análisis asistido por IA)
+representa una solución integral para el análisis de tráfico de red, desde la
+captura cruda hasta la interpretación inteligente de los datos.\medskip
+
+\textbf{\textcolor{orange!70!black}{Hallazgo:}} La implementación del
+mecanismo \texttt{SSLKEYLOGFILE} demostró que es posible realizar descifrado forense
+de tráfico HTTPS en un entorno de laboratorio controlado. Las llaves de sesión
+extraídas directamente del navegador Google Chrome permitieron a Wireshark reconstruir
+el contenido en texto plano de las comunicaciones TLS, exponiendo las cabeceras HTTP,
+los cuerpos de las solicitudes, y las respuestas del servidor. Este procedimiento
+constituye una técnica avanzada de auditoría de seguridad que trasciende las
+limitaciones habituales del análisis de tráfico cifrado, validando el potencial de
+Wireshark como herramienta de ingeniería inversa pasiva para entornos forenses.
+
+% ======================== CAPÍTULO 6: CONCLUSIONES ========================
+
+% --- RESTAURAR TÍTULO AZUL ---
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{azuluna}}
+  {\chaptertitlename\ \thechapter}{20pt}{\Huge}
+
+\chapter{Conclusiones}
+
+\begin{enumerate}[leftmargin=*,nosep]
+
+  \item Las siete herramientas del servidor WireMCP fueron probadas exitosamente
+        en un entorno Windows real con Wireshark instalado y Cursor como cliente MCP,
+        demostrando su correcto funcionamiento en las condiciones especificadas.
+
+  \item Las herramientas de captura en vivo (\texttt{capture\_packets},
+        \texttt{get\_summary\_stats}, \texttt{get\_conversations}, \texttt{check\_threats})
+        requieren ejecución con privilegios de administrador en Windows, lo cual
+        constituye una consideración operativa importante para entornos de producción.
+
+  \item Las herramientas de análisis forense (\texttt{analyze\_pcap},
+        \texttt{extract\_credentials}) no requieren privilegios elevados, permitiendo
+        su uso en escenarios de análisis post-captura sin restricciones de seguridad.
+
+  \item La consulta contra URLhaus (\texttt{check\_threats}, \texttt{check\_ip\_threats})
+        proporciona una capa de inteligencia de amenazas que permite detectar comunicación
+        con IPs maliciosas conocidas en tiempo real.
+
+  \item La extracción de credenciales demostró ser efectiva en teoría pero limitada
+        en la práctica por la ubicuidad de HTTPS. Para entornos modernos, se requiere
+        complementar con claves de sesión TLS o enfocarse en protocolos legacy.
+
+  \item WireMCP demuestra el potencial del protocolo MCP para extender las capacidades
+        de los LLMs más allá del procesamiento de lenguaje natural, hacia dominios
+        especializados como análisis de red, ciberseguridad y forense digital.
+
+  \item La integración de Wireshark nativo con WireMCP permite un flujo de trabajo
+        completo: captura manual para inspección visual detallada, y análisis automatizado
+        asistido por IA para interpretación rápida y generación de reportes.
+
+  \item El formato PCAPNG demostró ser compatible con tshark y WireMCP sin
+        modificaciones, validando la interoperabilidad entre formatos de captura
+        modernos y las herramientas del ecosistema MCP.
+
+  \item La experiencia práctica con Wireshark reveló que incluso el tráfico HTTPS
+        cifrado expone metadata valiosa (DNS, SNI, patrones de conexión) que puede
+        ser analizada para fines de monitoreo, diagnóstico y seguridad.
+
+  \item La arquitectura de WireMCP (Node.js + tshark + MCP SDK) resultó ser portable
+        y funcional en Windows con mínimas configuraciones adicionales, facilitando
+        su adopción en entornos académicos y profesionales.
+
+\end{enumerate}
+
+% ======================== CAPÍTULO 7: REFERENCIAS ========================
+\chapter{Referencias}
+
+\begin{enumerate}[leftmargin=1.27cm, itemindent=-1.27cm, nosep]
+
+  \item 0xKoda. \textit{WireMCP: An MCP for WireShark (tshark)}. GitHub Repository.
+        \url{https://github.com/0xKoda/WireMCP}
+
+  \item Wireshark Foundation. \textit{tshark -- Dump and analyze network traffic}.
+        Wireshark Documentation. \url{https://www.wireshark.org/docs/man-pages/tshark.html}
+
+  \item abuse.ch. \textit{URLhaus Database -- Malware URL Exchange}.
+        \url{https://urlhaus.abuse.ch/}
+
+  \item Anthropic. \textit{Model Context Protocol (MCP) -- Specification and SDK}.
+        \url{https://github.com/modelcontextprotocol/sdk}
+
+  \item Wireshark Foundation. \textit{Sample Captures -- PCAP Files for Testing}.
+        \url{https://wiki.wireshark.org/SampleCaptures}
+
+  \item Anthropic. \textit{Model Context Protocol Documentation}.
+        \url{https://modelcontextprotocol.io/}
+
+  \item Wireshark Foundation. \textit{PCAP Next Generation (PCAPNG) Format Specification}.
+        \url{https://github.com/pcapng/pcapng}
+
+  \item Google LLC. \textit{Google Public DNS -- 8.8.8.8}.
+        \url{https://developers.google.com/speed/public-dns}
+
+\end{enumerate}
+
+% ======================== ANEXOS ========================
+\chapter{Anexos}
+
+\section{Repositorio del Proyecto}
+
+El código fuente \LaTeX, las imágenes de evidencia y los archivos PCAP generados
+durante las pruebas se encuentran disponibles en el siguiente repositorio de GitHub:
+
+\begin{center}
+\url{https://github.com/liamcruzticona/MCP}
+\end{center}
+
+\section{Archivos del Proyecto}
+
+\begin{itemize}[nosep]
+  \item \texttt{informe.tex} --- Código fuente del presente documento
+  \item \texttt{captura\_real.pcapng} (42.7 MB) --- Captura completa de navegación
+  \item \texttt{captura\_chica.pcapng} --- Captura reducida para análisis MCP
+  \item \texttt{0\_wireshark\_captura.png} --- Evidencia de captura Wireshark
+  \item \texttt{0\_wireshark\_captura\_chica.png} --- Evidencia de captura reducida
+  \item \texttt{1a\_capture\_packets.png} al \texttt{7\_extract\_creds.png} ---
+        Screenshots de las 7 herramientas MCP
+  \item \texttt{ONPE.png} --- Evidencia de prueba en página ONPE
+  \item \texttt{logo.png} --- Logotipo UNA Puno
+  \item \texttt{wireshark\_chrome1.png}, \texttt{wireshark\_chrome2.png} ---
+        Evidencia visual del capítulo 5
+\end{itemize}
+
+% ======================== FIN DEL DOCUMENTO ========================
+\end{document}
